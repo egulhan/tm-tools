@@ -377,12 +377,12 @@
 <dialog id="importDialog">
   <h2>Ajandadan / toplu ekle</h2>
   <div class="help">
-    Ajanda dosyasını (.docx) seç ya da sayfanın herhangi bir yerine sürükleyip bırak.
+    Ajanda dosyasını (.docx ya da .pdf) seç ya da sayfanın herhangi bir yerine sürükleyip bırak.
     Alternatif olarak ajanda metnini veya her satıra bir isim gelecek şekilde bir liste yapıştır.
   </div>
   <div class="file-drop">
     <span style="font-size:22px">📎</span>
-    <input type="file" id="importFile" accept=".docx">
+    <input type="file" id="importFile" accept=".docx,.pdf">
   </div>
   <textarea id="importText" placeholder="Ajanda metni ya da isim listesi (her satıra bir isim)"></textarea>
   <div class="add-row" style="margin-top:10px;align-items:center">
@@ -990,11 +990,11 @@ $("parseBtn").addEventListener("click", () => {
 async function importFile(file) {
   if (!importDialog.open) importDialog.showModal();
   try {
-    const text = await docxToText(await file.arrayBuffer());
+    const text = await agendaFileToText(file);
     $("importText").value = text;
     showPreview(parseAgendaText(text, SELF_ROLES.wordMaster));
   } catch {
-    $("importPreview").innerHTML = `<p class="note">Bu dosya okunamadı. Ajanda .docx olmalı. İstersen ajandanın metnini kopyalayıp kutuya yapıştır.</p>`;
+    $("importPreview").innerHTML = `<p class="note">Bu dosya okunamadı. Ajanda .docx ya da .pdf olmalı. İstersen ajandanın metnini kopyalayıp kutuya yapıştır.</p>`;
     $("importConfirm").disabled = true;
   }
 }

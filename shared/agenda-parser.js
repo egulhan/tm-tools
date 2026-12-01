@@ -1,7 +1,7 @@
 // Shared by the tools in this repo (Ah-Eh Sayacı, Kelime Ustası). Loaded with a plain <script> tag,
 // so the top-level names below are globals for the page script.
 // ---- agenda-parser start ----
-// Reads the club's agenda (.docx or pasted text) and returns speakers by session.
+// Reads the club's agenda (.docx, .pdf or pasted text) and returns speakers by session.
 const TR_MONTHS = ["ocak", "şubat", "mart", "nisan", "mayıs", "haziran", "temmuz", "ağustos", "eylül", "ekim", "kasım", "aralık"];
 // Role holders who speak during the meeting. "SAYICI" covers the vote counter and the Ah-Eh counter.
 // The person using a tool is skipped through parseAgendaText's isSelfRole (see SELF_ROLES).
@@ -81,6 +81,69 @@ function parseAgendaText(text, isSelfRole) {
     if (/\d+\s*\.\s*DEĞERLENDİRİCİ/.test(U)) { add(line.split(/\s*\(|\s+[-–—]\s+/)[0], "evaluator"); continue; }
   }
   return out;
+}
+
+// An agenda file as text: .docx or .pdf, told apart by the first bytes, not the file name.
+async function agendaFileToText(file) {
+  const buffer = await file.arrayBuffer();
+  const head = new TextDecoder().decode(new Uint8Array(buffer, 0, Math.min(5, buffer.byteLength)));
+  return head === "%PDF-" ? pdfToText(buffer) : docxToText(buffer);
+}
+
+// pdf.js (shared/vendor/pdfjs) is loaded only when a PDF is opened. Its path is taken from this
+// script's own URL, so it works from any tool folder.
+const PDFJS_BASE = new URL("vendor/pdfjs/", document.currentScript.src).href;
+let pdfjsPromise = null;
+function loadPdfjs() {
+  if (!pdfjsPromise) {
+    pdfjsPromise = import(PDFJS_BASE + "pdf.min.mjs").then(lib => {
+      lib.GlobalWorkerOptions.workerSrc = PDFJS_BASE + "pdf.worker.min.mjs";
+      return lib;
+    });
+    pdfjsPromise.catch(() => { pdfjsPromise = null; });
+  }
+  return pdfjsPromise;
+}
+
+// A PDF has no paragraphs, only positioned text runs. Runs on the same baseline become one line,
+// top to bottom. A wide horizontal gap becomes a tab, so a table row (agenda saved from Word as PDF)
+// gives the same tab-separated line as docxToText. pdf.js adds whitespace runs of its own for gaps;
+// they are skipped and the gap is measured from the positions instead.
+async function pdfToText(buffer) {
+  const pdfjs = await loadPdfjs();
+  const doc = await pdfjs.getDocument({ data: new Uint8Array(buffer) }).promise;
+  const lines = [];
+  for (let p = 1; p <= doc.numPages; p++) {
+    const { items } = await (await doc.getPage(p)).getTextContent();
+    lines.push(...pdfItemsToLines(items));
+  }
+  return lines.join("\n");
+}
+
+function pdfItemsToLines(items) {
+  const rows = [];
+  for (const it of items) {
+    if (!it.str || !it.str.trim()) continue;
+    const x = it.transform[4], y = it.transform[5];
+    let row = rows.find(r => Math.abs(r.y - y) <= 2.5);
+    if (!row) rows.push(row = { y, runs: [] });
+    row.runs.push({ x, end: x + it.width, s: it.str });
+  }
+  rows.sort((a, b) => b.y - a.y);
+  return rows.map(r => {
+    r.runs.sort((a, b) => a.x - b.x);
+    let line = "", end = null;
+    for (const run of r.runs) {
+      if (end !== null) {
+        const gap = run.x - end;
+        if (gap > 8) line += "\t";
+        else if (gap > 1) line += " ";
+      }
+      line += run.s;
+      end = run.end;
+    }
+    return line.replace(/^([•▪◦●❖\-–—*])\t/, "$1 "); // a bullet and its text stay together
+  });
 }
 
 // Plain list fallback: one name per line.
