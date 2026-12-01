@@ -10,21 +10,26 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent / "ah-eh-sayaci"
 OUT = ROOT / "kilavuz" / "img"
 OUT.mkdir(parents=True, exist_ok=True)
 
-AGENDA = """ANADOLU TOASTMASTERS
-TOPLANTI #302
-24 Kasım 2026
-Başkan: ........ Deniz Arslan
+# Same layout as the club's agenda template when its text is copied out of Word (table cells tab-separated).
+AGENDA = """Anadolu Toastmasters Kulübü
+Toplantı No: 302
+24/11/2026; 19:30-21:00
+ÇEVRİM İÇİ AJANDASI
+19:35 ROLLERİN TANITIMI
 Toplantı Ustası: ........ Selin Yıldız
-Zaman Tutucu: ........ Burak Demir
-“Ah-Eh” Sayıcı: ........ Ece Kaya
+Dilbilgisi Ustası: ........ Deniz Arslan
 Kelime Ustası: ........ Mert Aydın
-HAZIRLIKLI KONUŞMACILAR
-Zeynep Çelik - Patika: Etkili Sunum / Seviye 1
-Can Öztürk - Patika: Liderlik Gelişimi / Seviye 2
-DOĞAÇLAMA KONUŞMALAR
-DEĞERLENDİRME OTURUMU
-Ayşe Koç (2-3 dakika) - 1. Değerlendirici
-Emre Şahin (2-3 dakika) - 2. Değerlendirici
+Ah-Eh Sayıcı: ........ Ece Kaya
+Zaman Tutucu: ........ Burak Demir
+19:47 HAZIRLIKLI KONUŞMALAR OTURUMU
+No\tKonuşmacı\tPatika-Konuşma Bilgileri\tSüre
+1\tZeynep Çelik\tEtkili Sunum/Seviye 1/1/İlk Adım\t4-6 dk
+2\tCan Öztürk\tLiderlik Gelişimi/Seviye 2/1/Ekip Olmak\t5-7 dk
+20:20 DOĞAÇLAMA KONUŞMALAR OTURUMU
+20:35 DEĞERLENDİRME OTURUMU
+No\tDeğerlendirici\tSüre
+1. değerlendirici\tAyşe Koç\t2-3 dakika
+2. değerlendirici\tEmre Şahin\t2-3 dakika
 """
 
 COUNTS = {"Deniz Arslan": 2, "Selin Yıldız": 5, "Burak Demir": 0, "Ece Kaya": 1, "Mert Aydın": 3,
